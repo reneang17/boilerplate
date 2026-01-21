@@ -11,3 +11,8 @@ export type {
   CardBodyProps,
   CardFooterProps,
 } from "./Card";
+
+export { default as Modal } from "./Modal";
+export type { ModalProps } from "./Modal";
+
+export { ToastContainer } from "./Toast";
