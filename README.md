@@ -185,6 +185,126 @@ className={cn(
 - Interactive examples with state management
 - Demonstrates all variants, sizes, and states
 
+### ✅ Commit 4: Modal and Toast Components with Zustand
+
+#### Toast Store (`src/stores/toastStore.ts`)
+
+- **Zustand store for toast notifications** (client state)
+- **Features:**
+  - `addToast()` - Add a new toast with type, message, and optional duration
+  - `removeToast()` - Remove a toast by ID
+  - `clearToasts()` - Clear all toasts
+  - Auto-removal after duration (default 5 seconds)
+- **Toast Types:** `success`, `error`, `info`, `warning`
+- **Why Zustand?** This is **client state** - it only exists in the browser, no API involved
+
+**Usage:**
+
+```tsx
+import { useToastStore } from "@/stores/toastStore";
+
+const addToast = useToastStore((state) => state.addToast);
+
+addToast({
+  message: "Operation successful!",
+  type: "success",
+  duration: 3000, // Optional, defaults to 5000ms
+});
+```
+
+#### Toast Component (`src/components/ui/Toast.tsx`)
+
+- **ToastItem** - Individual toast notification with:
+  - Type-specific styling and icons (success, error, info, warning)
+  - Auto-dismiss after configurable duration
+  - Manual close button
+  - Full accessibility (ARIA attributes, `role="alert"`)
+  - Dark mode support
+  - Smooth animations
+- **ToastContainer** - Container that renders all active toasts
+  - Positioned fixed at top-right
+  - Stacked vertically with gap
+  - Accessible with `aria-live` region
+
+**Features:**
+
+- 4 toast types with distinct visual styles
+- Auto-dismiss with configurable duration
+- Manual dismissal option
+- Queue management (multiple toasts stack)
+- Fully accessible
+
+#### Modal Component (`src/components/ui/Modal.tsx`)
+
+- **Full accessibility features:**
+  - Focus trap (Tab key stays inside modal)
+  - Escape key to close
+  - Click outside overlay to close
+  - ARIA attributes (`role="dialog"`, `aria-modal`, `aria-labelledby`)
+  - Body scroll lock when open
+  - Restores focus to previous element on close
+- **Sizes:** `sm`, `md`, `lg`, `xl`
+- **Features:**
+  - Optional title and close button
+  - Backdrop with blur effect
+  - Smooth animations (fade-in, zoom-in)
+  - Keyboard navigation support
+  - Dark mode support
+
+**Usage:**
+
+```tsx
+import { Modal } from "@/components/ui";
+
+const [isOpen, setIsOpen] = useState(false);
+
+<Modal
+  isOpen={isOpen}
+  onClose={() => setIsOpen(false)}
+  title="My Modal"
+  size="md"
+  closeOnOverlayClick={true}
+  closeOnEscape={true}
+>
+  <p>Modal content here</p>
+  <Button onClick={() => setIsOpen(false)}>Close</Button>
+</Modal>;
+```
+
+#### ToastProvider (`src/components/features/ToastProvider.tsx`)
+
+- Client component wrapper for ToastContainer
+- Added to root layout for global toast display
+- Ensures toasts are available throughout the app
+
+**Key Patterns Demonstrated:**
+
+1. **Client State with Zustand:**
+   - Toasts are client state - no API calls needed
+   - UI state that persists across page navigation
+   - Simple API for adding/removing toasts
+   - Lightweight and performant
+
+2. **Accessibility Patterns:**
+   - Focus trapping in modals
+   - Keyboard navigation (Tab, Escape)
+   - ARIA attributes for screen readers
+   - Proper semantic HTML
+
+3. **Component Composition:**
+   - ToastContainer renders multiple ToastItems
+   - Modal accepts children for flexible content
+   - ToastProvider bridges Server/Client component boundary
+
+**Important Concept:**
+
+This commit demonstrates **client state management** with Zustand:
+
+- Toasts are client state - they exist only in the browser
+- No API calls or server synchronization needed
+- Perfect for UI state, user preferences, temporary notifications
+- Contrast with React Query (coming in Commit 7) which handles server state
+
 ## Folder Structure
 
 ```
@@ -198,13 +318,17 @@ src/
 │   │   ├── Button.tsx
 │   │   ├── Input.tsx
 │   │   ├── Card.tsx
+│   │   ├── Modal.tsx
+│   │   ├── Toast.tsx
 │   │   └── index.ts       # Component exports
 │   └── features/          # Feature-specific components
+│       └── ToastProvider.tsx
 ├── hooks/                 # Custom React hooks
 ├── lib/                   # Utility functions
 │   └── utils.ts           # Class name utility
 ├── services/              # API service layer
 ├── stores/                # Zustand stores (client state)
+│   └── toastStore.ts      # Toast notification store
 └── types/                 # TypeScript type definitions
 ```
 
@@ -243,7 +367,7 @@ This separation follows the principle: **"Use the right tool for the right job."
 
 ## Next Steps
 
-- [ ] Modal and Toast components with Zustand
+- [x] Modal and Toast components with Zustand
 - [ ] Theme system with Zustand and localStorage
 - [ ] Dashboard layout with sidebar
 - [ ] React Query setup and data fetching
